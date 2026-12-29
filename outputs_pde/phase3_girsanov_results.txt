@@ -1,0 +1,32 @@
+PHASE 3: SPY HISTORICAL GBM -> GIRSANOV -> FEYNMAN-KAC
+Data: 2021-08-05 to 2022-08-04 (no later data)
+Historical SPY adjusted-close log returns: 251
+Estimated annualized mean log return: -5.0573%
+Estimated annualized GBM total-return drift mu_total: -2.9537%
+Estimated annualized GBM ex-dividend price drift mu_price=mu_total-q: -4.8230%
+Historical GBM volatility sigma_P: 20.5116%
+Approx. SE of annualized mean log return: 20.5524% (VERY uncertain)
+Proxies from Phase 2: r=2.5800%; q=1.8693% (q approximate, not known dividend curve)
+Girsanov lambda = [mu_price - (r-q)]/sigma = -0.269782
+P: dS = mu_price * S dt + sigma_P * S dW_P
+Q: dS = (r-q) * S dt + sigma_P * S dW_Q
+Q drift numerically = 0.7107%; r-q = 0.7107%
+Option (2022-08-05): S=413.44, K=414.0, T=0.211 years; market midpoint=15.39000
+PDE/BS using HISTORICAL sigma (P -> Q): 15.50250
+Feynman-Kac lognormal expectation under Q, same HISTORICAL sigma: 15.50250
+Difference expectation vs BS: -0.00000000
+Discounted payoff expectation under P (NOT an arbitrage-free price): 13.13744
+BS using OPTION-IMPLIED pooled sigma=21.0158%: 15.88253
+Market option midpoint: 15.39000
+Error historical-sigma BS vs market: +0.11250
+Error implied-sigma BS vs market: +0.49253
+
+IMPORTANT:
+- Estimating mu_total from 1y of daily returns is VERY noisy; not a reliable forecast.
+- Adj Close is adjusted for distributions; mu_price = mu_total - q is a simplified approximation.
+- Girsanov changes drift, NOT sigma in this GBM model: sigma_Q=sigma_P.
+- Switching historical sigma for implied sigma changes the model's sigma; Girsanov alone does not do that.
+- The Q expectation and BS agree BY MATHEMATICAL CONSTRUCTION, not as evidence of market accuracy.
+- SPY options are American and dividends discrete; European call benchmark is approximate.
+- r is a 3-month Treasury yield proxy, q parity proxy; neither is an exact term-matched curve.
+- A quote date's adjusted-close series may be retrospectively adjusted; avoid using future adjustments in a trading backtest.

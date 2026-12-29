@@ -1,0 +1,191 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=16mm,top=15mm,bottom=15mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor,graphicx}
+\usepackage{tikz}
+\usepackage{fancyhdr,lastpage}
+\usepackage{titlesec,enumitem}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{navy}{HTML}{15283D}
+\definecolor{teal}{HTML}{087F82}
+\definecolor{muted}{HTML}{5B6E80}
+\definecolor{light}{HTML}{EFF6F7}
+\definecolor{pale}{HTML}{F7FAFC}
+\definecolor{rule}{HTML}{DCE5EB}
+\definecolor{warning}{HTML}{B66D3B}
+\color{navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.7pt}
+\setlist[itemize]{leftmargin=14pt,topsep=2pt,itemsep=2pt,parsep=0pt}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}[\vspace{-4pt}\color{rule}\titlerule]
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\color{muted}SPY OPTIONS  /  QUANTITATIVE RESEARCH  /  AUGUST 2022 DATA}
+\fancyfoot[R]{\scriptsize\color{muted}\thepage\ / \pageref{LastPage}}
+\renewcommand{\arraystretch}{1.18}
+\newcommand{\tagline}[1]{{\footnotesize\bfseries\color{teal}\MakeUppercase{#1}}}
+\newcommand{\source}[1]{{\scriptsize\color{muted}#1}}
+\newcommand{\hi}[1]{\textbf{#1}}
+\tcbset{boxrule=0pt,arc=1.5mm,left=3mm,right=3mm,top=2mm,bottom=2mm}
+\newtcolorbox{summarybox}{colback=light,colframe=light}
+\newtcolorbox{darkbox}{colback=navy,colframe=navy,coltext=white}
+\newcommand{\stat}[2]{\begin{minipage}[t]{.29\linewidth}\centering{\Large\bfseries\color{teal}#1}\\[-1pt]{\scriptsize\color{muted}#2}\end{minipage}}
+\newcommand{\shorttitle}[1]{{\tagline{#1}}\par\vspace{2pt}}
+\begin{document}
+\noindent\tagline{Quantitative research / Model verification}\hfill\source{Research report  |  29 December 2026}\par
+\vspace{4pt}
+{\Huge\bfseries SPY Option Pricing}\par\vspace{2pt}
+{\large\color{muted}From historical data to risk-neutral valuation}\par
+\vspace{7pt}
+\begin{darkbox}
+\textbf{Research question.} Can a geometric Brownian motion calibrated to real SPY data, combined with \textbf{Girsanov, Feynman--Kac and the Black--Scholes PDE}, produce internally consistent option values and explain observed market prices?
+\end{darkbox}
+\vspace{5pt}
+\noindent\stat{43/50}{Held-out calls closer using historical \(\sigma\)}\hfill\stat{16.8\%}{Lower RMSE vs fitted pooled \(\sigma\)}\hfill\stat{\$0.00485}{Mean PDE vs analytical gap}\par\vspace{10pt}
+\section{Executive findings}
+\textbf{The mathematical pricing pipeline worked:} independently implemented analytical risk-neutral valuation and an implicit finite-difference PDE solver agreed closely. Refining the PDE grid reduced the error against the closed form by \textbf{97.5\%}.
+
+\textbf{Market accuracy was materially weaker:} on 50 held-out SPY calls, pricing with historical volatility had lower RMSE than a single option-calibrated volatility, but \textbf{only 2\% and 4\%}, respectively, of predicted call prices fell within quoted bid/ask spreads.
+
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrrrr}
+\toprule
+\textbf{Pricing approach} & \textbf{MAE (\$)} & \textbf{RMSE (\$)} & \textbf{Bias (\$)} & \textbf{In bid/ask}\\
+\midrule
+\(\mathbb Q\)-expectation, \(\sigma_{\mathrm{hist}}\) & \textbf{1.1620} & \textbf{1.2960} & \textbf{+0.7337} & 2\%\\
+\(\mathbb Q\)-expectation, \(\sigma_{\mathrm{fit}}\) & 1.4452 & 1.5585 & +1.2461 & \textbf{4\%}\\
+PDE, \(\sigma_{\mathrm{hist}}\) & \textbf{1.1599} & \textbf{1.2945} & \textbf{+0.7289} & 2\%\\
+PDE, \(\sigma_{\mathrm{fit}}\) & 1.4421 & 1.5554 & +1.2411 & \textbf{4\%}\\
+\bottomrule
+\end{tabularx}
+\caption{Out-of-sample \emph{strike--expiry hold-out} on 50 calls dated 5 August 2022. Values in dollars per SPY share. The test is not a forecast of later prices.}\label{tab:main}
+\end{table}
+\begin{summarybox}
+\textbf{Interpretation.} The historical-volatility model performed better \emph{on this selected sample}; this \textbf{does not establish that historical volatility generally outperforms option-implied volatility}. Both models use a \emph{single constant} \(\sigma\), not each option's own market-implied volatility.
+\end{summarybox}
+\section{Experimental design}
+\textbf{Dataset:} 22,962 option-chain rows across five August 2022 sessions; selected runs used \textbf{2,224--2,276 filtered out-of-the-money contracts per day}. The main held-out test used \textbf{50 calls} spanning five maturity groups (10 each, fixed seed), leaving \textbf{709 training pairs}. The historical estimator used \textbf{251 daily log returns} ending 4 August 2022, with no later return included.
+
+\textbf{Controls:} selected calls were excluded from calibrating \(q\) and \(\sigma_{\mathrm{fit}}\); the same observations were evaluated by all pricing routes. Other experiments independently refitted each day's models, so three-day comparisons are \textbf{cross-sectional replication, not out-of-time validation}.
+\newpage
+\noindent\tagline{Mathematical model / What was actually computed}\par\vspace{3pt}
+{\LARGE\bfseries A traceable theoretical chain}\par
+\section{1. Historical \(\mathbb P\)-dynamics and estimated parameters}
+Assume an ex-dividend geometric Brownian motion under the historical measure:
+\begin{equation}
+\boxed{\mathrm dS_t=\mu S_t\,\mathrm dt+\sigma S_t\,\mathrm dW_t^{\mathbb P}.}\label{eq:p}
+\end{equation}
+From adjusted daily SPY prices, with \(R_i=\log(S_{t_i}/S_{t_{i-1}})\), annualized diffusion volatility was estimated as \(\widehat\sigma_{\mathrm{hist}}=\sqrt{252}\,s_R\). The drift estimator was derived from the log-return mean, adjusted approximately for dividends.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Phase 4 estimate / source}\\\midrule
+\(\widehat\mu\) & \(-4.7808\%\) annualized ex-dividend drift (highly uncertain)\\
+\(\widehat\sigma_{\mathrm{hist}}\) & \(20.5116\%\), 251 adjusted-close log returns\\
+\(r\) & \(2.5800\%\), historical 3-month Treasury yield proxy\\
+\(\widehat q\) & \(1.8271\%\), approximate parity estimate on 317 training pairs\\
+\(\widehat\sigma_{\mathrm{fit}}\) & \(21.1769\%\), fitted on 709 training option prices\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Precision caveat:} a one-year estimate of \(\mu\) is intrinsically noisy; the earlier 251-return experiment gave an annualized log-mean standard error near \(20.55\) percentage points. Moreover, adjusted prices and dividend-yield conversion are approximations, not a fully point-in-time ex-dividend price series.
+
+\section{2. Girsanov and the risk-neutral measure}
+Under the constant-\(\sigma\) GBM, define the market price of risk and the shifted Brownian motion by
+\begin{align}
+\lambda &=\frac{\mu-(r-q)}{\sigma}=\boxed{-0.26978}, &
+\mathrm dW_t^{\mathbb Q}&=\mathrm dW_t^{\mathbb P}+\lambda\,\mathrm dt.
+\end{align}
+Subject to the relevant equivalence conditions, the risk-neutral process becomes
+\begin{equation}
+\boxed{\mathrm dS_t=(r-q)S_t\,\mathrm dt+\sigma S_t\,\mathrm dW_t^{\mathbb Q}},
+\qquad r-\widehat q=0.7529\%.
+\end{equation}
+\textbf{Key theoretical confirmation:} Girsanov changes the \textbf{drift}, not the diffusion coefficient \(\sigma\), within the assumed GBM. Replacing \(\sigma_{\mathrm{hist}}\) with \(\sigma_{\mathrm{fit}}\) is a \emph{separate model calibration}, not the change of measure itself.
+
+\section{3. Feynman--Kac and the pricing PDE}
+For a European call with payoff \(g(S_T)=(S_T-K)^+\), Feynman--Kac gives
+\begin{equation}
+\boxed{C(S,t)=\mathbb E^{\mathbb Q}\!\left[e^{-r(T-t)}(S_T-K)^+\mid S_t=S\right].}\label{eq:fk}
+\end{equation}
+The corresponding terminal-value problem is
+\begin{equation}
+\boxed{\frac{\partial C}{\partial t}+\frac12\sigma^2S^2\frac{\partial^2 C}{\partial S^2}
++(r-q)S\frac{\partial C}{\partial S}-rC=0,\qquad C(S,T)=(S-K)^+.}\label{eq:pde}
+\end{equation}
+\textbf{Two routes, one mathematical value:} the closed-form evaluation of Eq.\ \eqref{eq:fk} and a separately coded finite-difference solution of Eq.\ \eqref{eq:pde} must agree \emph{if they implement the same assumptions correctly}. This comparison \textbf{tests numerical consistency, not market accuracy}.
+\newpage
+\noindent\tagline{Numerical validation / Empirical calibration}\par\vspace{3pt}
+{\LARGE\bfseries Does the implementation hold up?}\par
+\section{4. PDE convergence: a direct numerical check}
+For a representative call (\(S_0=\$413.44\), \(K=\$414\), \(T=0.2110\) years), the solver used centered spatial differences and implicit backward Euler time stepping. The \textbf{analytical Black--Scholes benchmark was \$15.880927}.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Spatial \(\times\) temporal grid} & \textbf{PDE price (\$)} & \textbf{\(\lvert C_{\mathrm{PDE}}-C_{\mathrm{BS}}\rvert\) (\$)}\\\midrule
+\(150\times125\) & 15.800536 & 0.080390\\
+\(300\times250\) & 15.861520 & 0.019407\\
+\(600\times500\) & 15.875772 & 0.005155\\
+\(1200\times1000\) & \textbf{15.878898} & \textbf{0.002029}\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Result:} grid refinement reduced the absolute discrepancy by \textbf{97.5\%}; the observed sequence is consistent with numerical convergence. Across the 50 calls, the mean \(\lvert C_{\mathrm{PDE}}-C_{\mathrm{FK}}\rvert\) was \textbf{\$0.00485} with \(\sigma_{\mathrm{hist}}\) (maximum \$0.00893). This does not substitute for a formal stability or convergence proof.
+
+\section{5. Market-calibrated volatility: skew and term structure}
+To test whether one constant \(\sigma\) was adequate, a five-parameter surface was fitted through pricing-error minimization:
+\begin{equation}
+\sigma_{\mathrm{imp}}(k,T)=a+bk+ck^2+d\sqrt{T}+ek\sqrt{T},
+\qquad k=\log\!\left(\frac KS\right),
+\qquad\widehat\theta=\underset{\theta}{\arg\min}\sum_i w_i\bigl(C_i(\theta)-C_i^{\mathrm{mid}}\bigr)^2.
+\end{equation}
+\begin{figure}[h!]
+\centering\includegraphics[width=.94\linewidth,height=6.4cm,keepaspectratio]{smile.png}
+\caption{Actual plotted SPY implied volatilities (dots) and fitted curves (solid), 5 August 2022. \textbf{Negative skew and left-tail curvature are visible}; the five-parameter model underfits the most extreme observations.}
+\end{figure}
+\vspace{-6pt}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Date} & \textbf{BS constant RMSE} & \textbf{Smile/term RMSE} & \textbf{Reduction}\\\midrule
+03 Aug 2022 & 2.2604 & \textbf{0.8691} & \textbf{61.6\%}\\
+04 Aug 2022 & 2.2979 & \textbf{0.9240} & \textbf{59.8\%}\\
+05 Aug 2022 & 2.3113 & \textbf{1.0361} & \textbf{55.2\%}\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Robustness finding:} fitting a smile improved \emph{same-day strike hold-out} RMSE on all three dates. Adding a sixth cubic term improved 5 August RMSE by just \textbf{0.29\%} (1.0361 to 1.0332), while spread-tolerance coverage declined from 7.43\% to 7.01\%. \textbf{Greater flexibility was not clearly worthwhile.}
+\newpage
+\noindent\tagline{External validity / Final assessment}\par\vspace{3pt}
+{\LARGE\bfseries Strong mathematics, limited market fit}\par
+\section{6. Actual prices versus model values}
+\begin{figure}[h!]
+\centering\includegraphics[width=.93\linewidth,height=8.5cm,keepaspectratio]{out_of_sample.png}
+\caption{Held-out option prices (horizontal: market mid; vertical: model). \textbf{Closer to the diagonal means smaller pricing error}. The flexible smile improves the fit but still shows systematic departures, especially at higher option prices.}
+\end{figure}
+\vspace{-5pt}
+\section{7. What the 50-call result proves---and what it does not}
+\begin{summarybox}
+\textbf{Supported by the evidence:} a historical GBM can be estimated from real SPY returns, converted to \(\mathbb Q\) and priced using Feynman--Kac and a PDE. \textbf{PDE and analytical values agree to within a few thousandths of a dollar.} On the selected 50-call hold-out, \(\sigma_{\mathrm{hist}}\) gave lower RMSE on \textbf{43 of 50 contracts} compared with one pooled \(\sigma_{\mathrm{fit}}\).
+\end{summarybox}
+\begin{itemize}
+\item \textbf{Not a trading edge:} both approaches showed \emph{positive pricing bias} and only 1--2 of 50 prices lay within quoted spreads; large discrepancies remain relative to executable prices.
+\item \textbf{Contract mismatch:} SPY options can be exercised early and have discrete cash dividends, whereas the benchmark is European with continuous yield \(q\). Call--put parity used to estimate \(q\) is therefore approximate.
+\item \textbf{Imperfect inputs:} the Treasury 3-month rate is not a maturity-matched zero curve; \(\widehat q\) is a parity proxy, and the historical drift is statistically noisy.
+\item \textbf{Limited external validity:} same-day strike hold-outs, closely related option contracts and a few August 2022 sessions do not establish forecasting skill across future dates or market regimes.
+\item \textbf{Data quality:} execution timing, spread conventions, adjusted-close histories and the public dataset's provenance/licensing merit additional audit before professional reuse.
+\end{itemize}
+\section{Conclusion}
+\begin{darkbox}
+\textbf{Primary achievement: a coherent end-to-end theoretical implementation, not a claim of market-beating forecasts.} Real observations informed parameter estimation; Girsanov linked physical and risk-neutral dynamics; Feynman--Kac and the PDE produced independently consistent prices. \textbf{The numerical mathematics held up; the simplified constant-volatility market model remained insufficiently accurate for trading decisions.}
+\end{darkbox}
+\source{Data: public SPY options snapshot (Aug 2022), Yahoo Finance SPY daily history; Treasury 3-month proxy. All figures reflect the experiments described in this report, not forward-market forecasts.}
+\end{document}

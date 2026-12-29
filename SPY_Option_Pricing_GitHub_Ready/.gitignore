@@ -1,0 +1,17 @@
+# Python and local environment
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+
+# Downloaded external datasets (not redistributed)
+data/*.csv
+
+# Generated results; figures and report PDF are committed separately
+outputs/*
+outputs_cubic/*
+outputs_pde/*
+!outputs/.gitkeep
+!outputs_cubic/.gitkeep
+!outputs_pde/.gitkeep

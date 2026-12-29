@@ -1,0 +1,14 @@
+REAL SPY OPTIONS RESEARCH — preliminary only
+Data date: 2022-08-05 | raw records: 22962 | valid: 2276
+Assumed r=2.500%; q=1.500% (NOT historical calibrated inputs)
+BS sigma: 0.20999
+Smile coefficients (5): [ 0.17646574 -0.83987797  0.07958732  0.06759662  0.66844928]
+Cubic smile coefficients (6): [ 1.76526460e-01 -8.39181339e-01  8.61008016e-02  6.74466179e-02
+  6.62244513e-01  2.14426118e-04]
+Cubic coefficient multiplies (k/0.1)^3, where k=log(K/S);
+same fixed strike hold-out for all three models.
+                 model      MAE     RMSE  within_half_spread_pct   n
+BS constant volatility 1.652329 2.311341                1.486200 471
+  BS fitted smile/term 0.401657 1.036130                7.430998 471
+      BS smile + cubic 0.401456 1.033154                7.006369 471
+CAVEATS: SPY American exercise and dividends, illustrative constant rates, historical snapshot, quote quality, price-weighted objectives; not a trading signal.
